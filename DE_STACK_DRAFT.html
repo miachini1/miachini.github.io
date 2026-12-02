@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data Engineering — Technologies, Methodologies & Architecture</title>
+  <style>
+    :root { --bg:#f6f8fb; --card:#fff; --ink:#17243b; --muted:#627189; --line:#e1e7ef; --blue:#245fc6; --pale:#eaf1ff; --green:#13806c; --greenpale:#e7f6f2; --amber:#b16c1c; --amberpale:#fff4e4; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+    .page { max-width:1120px; margin:0 auto; padding:48px 30px 75px; }
+    .eyebrow { color:var(--blue); text-transform:uppercase; letter-spacing:.13em; font-size:12px; font-weight:750; }
+    h1 { font-size:32px; margin:8px 0 8px; letter-spacing:-.035em; }
+    .intro { color:var(--muted); font-size:15px; margin:0 0 32px; }
+    h2 { font-size:21px; letter-spacing:-.02em; margin:0 0 16px; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:26px; margin-bottom:24px; box-shadow:0 3px 14px rgba(23,36,59,.03); }
+    .diagram { display:flex; flex-direction:column; align-items:center; gap:0; padding:5px 0 3px; }
+    .step { width:min(100%,840px); border-radius:12px; border:1px solid #cbd9f3; background:#f8faff; text-align:center; padding:15px 18px; }
+    .step strong { display:block; font-size:16px; }
+    .step small { display:block; color:var(--muted); margin-top:3px; font-size:13px; }
+    .step.source { background:#f2f5fa; border-color:#d7e0eb; }
+    .step.raw { background:var(--amberpale); border-color:#efd6b7; }
+    .step.silver { background:#f1f4f8; border-color:#ced7e3; }
+    .step.gold { background:var(--greenpale); border-color:#bce7dd; }
+    .arrow { width:2px; height:34px; background:#9badc6; position:relative; margin:0 auto; }
+    .arrow:after { content:""; position:absolute; bottom:-1px; left:-5px; width:10px; height:10px; border-right:2px solid #9badc6; border-bottom:2px solid #9badc6; transform:rotate(45deg); }
+    .arrow-label { color:#586982; background:white; font-size:12px; font-weight:650; padding:3px 11px; border:1px solid var(--line); border-radius:50px; position:relative; z-index:1; margin:-7px 0; }
+    .output-grid { width:min(100%,840px); display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .output-grid .step { width:100%; background:var(--pale); }
+    .caption { font-size:12px; color:var(--muted); text-align:center; margin:20px 0 0; }
+    .support { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; justify-content:center; }
+    .pill { padding:7px 12px; border:1px solid #d6e0ee; background:#f6f9fd; border-radius:30px; font-size:12px; color:#3b516f; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    table { border-collapse:collapse; width:100%; font-size:13px; }
+    th { background:#f3f6fb; color:#53647d; font-size:11px; text-align:left; text-transform:uppercase; letter-spacing:.045em; }
+    td,th { padding:12px 11px; border-bottom:1px solid var(--line); vertical-align:top; }
+    tr:last-child td { border-bottom:0; }
+    td:first-child { font-weight:650; width:27%; }
+    td:nth-child(2) { width:31%; }
+    .table-scroll { overflow-x:auto; }
+    .note { border-left:3px solid var(--blue); background:#f0f5ff; padding:13px 17px; border-radius:0 8px 8px 0; font-size:13px; color:#385074; margin-top:18px; }
+    .section-lead {color:var(--muted);font-size:14px;margin:-5px 0 20px;}
+    .compare {display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .compare-card {border:1px solid var(--line);border-radius:12px;padding:18px;background:#fbfcff;}
+    .compare-card.proposed {background:#f7fcfa;border-color:#bce7dd;}
+    .compare-card h3 {margin:0 0 14px;font-size:15px;}
+    .flowbox {padding:11px 12px;text-align:center;border:1px solid #d7e0eb;border-radius:9px;background:#fff;font-size:13px;font-weight:650;}
+    .flowbox small {display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:3px;}
+    .down {text-align:center;color:#91a2bb;font-size:19px;line-height:1.5;}
+    .example-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+    .example {border:1px solid var(--line);border-radius:12px;padding:17px;background:#fbfcff;}
+    .example h3 {margin:0 0 8px;font-size:15px;}
+    .example p {font-size:12px;color:var(--muted);margin:0 0 13px;}
+    .mini-flow {display:flex;flex-direction:column;gap:5px;}
+    .mini-step {background:#fff;border:1px solid #dce4ef;border-radius:7px;padding:9px;font-size:12px;text-align:center;}
+    .mini-arrow {text-align:center;color:#7c91ad;font-size:15px;line-height:1;}
+    .subtle {font-size:13px;color:var(--muted);margin:17px 0 0;}
+    .input-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:18px 0;}
+    .input-card {background:#f8faff;border:1px solid #d7e0eb;border-radius:12px;padding:15px;}
+    .input-card strong {display:block;font-size:14px;margin-bottom:6px;}
+    .input-card p {font-size:12px;color:var(--muted);margin:0 0 8px;}
+    .input-card .route {font-size:12px;font-weight:650;color:#245fc6;}
+    .number {display:inline-grid;place-items:center;background:#e8efff;color:#245fc6;border-radius:50%;width:22px;height:22px;font-size:12px;margin-right:7px;}
+    .step-list {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0;}
+    .step-list > div {border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff; font-size:13px;}
+    .step-list small {display:block;color:var(--muted);font-size:12px;margin-top:6px;}
+    .example-file {background:#f5f7fb;border:1px solid #dce4ef;border-radius:10px;padding:13px 15px;overflow:auto;font-family:ui-monospace,monospace;font-size:12px;color:#34445f;white-space:pre;}
+    @media(max-width:780px){.input-grid,.step-list{grid-template-columns:1fr;}}
+    @media (max-width:780px) { .compare,.example-grid{grid-template-columns:1fr;} }
+    @media (max-width:780px) { .page { padding:28px 14px 45px; } .panel { padding:19px 13px; } h1 { font-size:26px; } .two { grid-template-columns:1fr; gap:0; } .output-grid { gap:8px; } .output-grid .step { padding:13px 6px; } .step small { font-size:12px; } td,th { padding:10px 8px; } }
+    @media print { body{background:#fff;} .page{max-width:none;padding:12px;} .panel{break-inside:avoid;box-shadow:none;} }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">Data engineering blueprint</div>
+    <h1>Technologies, Methodologies & Architecture</h1>
+    <p class="intro">A simple, reusable approach for ingesting data from multiple sources, applying business logic and delivering reliable datasets.</p>
+
+    <section class="panel" aria-labelledby="technologies">
+      <h2 id="technologies">Technologies</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Area</th><th>Technology</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Orchestration</td><td>Apache Airflow</td><td>Schedule and manage pipelines</td></tr>
+          <tr><td>Ingestion</td><td>Python, SQL</td><td>Ingest data from APIs, databases, SFTP and files</td></tr>
+          <tr><td>Storage</td><td>AWS S3, PostgreSQL</td><td>Store raw, processed and structured data</td></tr>
+          <tr><td>Transformation</td><td>Python, SQL, dbt</td><td>Data cleaning, transformation and business logic</td></tr>
+          <tr><td>Data Formats</td><td>Parquet, JSON, CSV</td><td>Standardised data storage and exchange</td></tr>
+          <tr><td>Version Control</td><td>Git / GitHub</td><td>Code management and collaboration</td></tr>
+          <tr><td>Deployment</td><td>Docker, CI/CD</td><td>Consistent environments and automated deployment</td></tr>
+          <tr><td>Secrets Management</td><td>AWS Secrets Manager, IAM</td><td>Secure credential storage and access control</td></tr>
+          <tr><td>Data Delivery</td><td>AWS S3, PostgreSQL</td><td>Deliver processed data to downstream consumers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="methodologies">
+      <h2 id="methodologies">Methodologies</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Area</th><th>Methodology</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Data Architecture</td><td>Medallion (Bronze / Silver / Gold)</td><td>Structured data flow from raw to business-ready</td></tr>
+          <tr><td>Data Modelling</td><td>Star Schema / Dimensional Modelling</td><td>Organise data for reporting and analytics</td></tr>
+          <tr><td>Pipeline Design</td><td>Modular, Reusable Components</td><td>Consistent and maintainable pipelines</td></tr>
+          <tr><td>Reliability</td><td>Idempotency</td><td>Allow safe reruns without duplicating data</td></tr>
+          <tr><td>Error Handling</td><td>Retries, Backfills</td><td>Recover from processing failures</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="architecture">
+      <h2 id="architecture">High-level architecture</h2>
+      <div class="diagram">
+        <div class="step source"><strong>Data Sources</strong><small>APIs · Databases · SFTP · Files</small></div>
+        <div class="arrow"></div><span class="arrow-label">Python / SQL ingestion</span><div class="arrow"></div>
+        <div class="step raw"><strong>Bronze — Raw Data</strong><small>AWS S3 · Source data stored in its original form</small></div>
+        <div class="arrow"></div><span class="arrow-label">Python / SQL / dbt transformations</span><div class="arrow"></div>
+        <div class="step silver"><strong>Silver — Clean Data</strong><small>AWS S3 / PostgreSQL · Standardised, cleaned and combined data</small></div>
+        <div class="arrow"></div><span class="arrow-label">Business logic & modelling</span><div class="arrow"></div>
+        <div class="step gold"><strong>Gold — Business-Ready Data</strong><small>AWS S3 / PostgreSQL · Curated datasets · Star schemas where appropriate</small></div>
+        <div class="arrow"></div>
+        <div class="output-grid">
+          <div class="step"><strong>S3</strong><small>File / dataset delivery</small></div>
+          <div class="step"><strong>PostgreSQL</strong><small>Structured data delivery</small></div>
+        </div>
+      </div>
+      <div class="support" aria-label="Supporting platform technologies">
+        <span class="pill"><strong>Airflow</strong> · Orchestration across stages</span>
+        <span class="pill"><strong>Git / GitHub</strong> · Version control</span>
+        <span class="pill"><strong>Docker / CI/CD</strong> · Deployment</span>
+        <span class="pill"><strong>Secrets Manager / IAM</strong> · Secure access</span>
+      </div>
+      <p class="caption">Airflow coordinates ingestion and processing; the Medallion architecture defines the logical data stages. S3 and PostgreSQL may support more than one stage depending on the dataset.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="workflow">
+      <h2 id="workflow">How users update inputs — proposed workflow</h2>
+      <p class="section-lead">Keep JupyterHub as a familiar place to prepare or inspect data. Separate the production inputs, definitions and processing from individual notebooks.</p>
+      <div class="compare">
+        <div class="compare-card">
+          <h3>Current workflow (to confirm)</h3>
+          <div class="flowbox">Data accessed through JupyterHub<small>Files may live on mounted or shared storage; location to confirm</small></div>
+          <div class="down">↓</div>
+          <div class="flowbox">Edit files or notebook variables<small>Including basket constituents, weights or reference data</small></div>
+          <div class="down">↓</div>
+          <div class="flowbox">Run scripts manually<small>Then manually trigger any dependent scripts</small></div>
+          <div class="down">↓</div>
+          <div class="flowbox">Downstream outputs<small>Updated when each step has been run</small></div>
+        </div>
+        <div class="compare-card proposed">
+          <h3>Proposed workflow</h3>
+          <div class="flowbox">User updates an input<small>CSV prepared in JupyterHub or another editor; uploaded to an S3 input folder</small></div>
+          <div class="down">↓</div>
+          <div class="flowbox">Airflow sensor detects the new file<small>S3KeySensor checks the input folder; FileSensor if Airflow can access shared JupyterHub storage</small></div>
+          <div class="down">↓</div>
+          <div class="flowbox">Save centrally &amp; process<small>Raw file to S3; reference data and basket versions to PostgreSQL; apply business logic</small></div>
+          <div class="down">↓</div>
+          <div class="flowbox">Refresh affected outputs<small>Deliver to S3 and/or PostgreSQL automatically</small></div>
+        </div>
+      </div>
+      <div class="note"><strong>Important distinction:</strong> JupyterHub is typically the notebook interface, not necessarily the underlying data store. The current storage may be a shared filesystem or mounted volume; confirm before planning migration. JupyterHub can stay in place for research and input preparation.</div>
+    </section>
+
+    <section class="panel" aria-labelledby="input-method">
+      <h2 id="input-method">Where users make changes</h2>
+      <p class="section-lead">Start with files rather than building a new application. Each input has a clear location and owner.</p>
+      <div class="input-grid">
+        <div class="input-card"><strong>1. Source datasets</strong><p>User updates a dataset in JupyterHub or receives a file from a data provider, then uploads it to an agreed input folder.</p><div class="route">CSV / Parquet → S3</div></div>
+        <div class="input-card"><strong>2. Reference data</strong><p>User uploads a revised security master or identifier-mapping CSV. The pipeline updates shared reference tables.</p><div class="route">CSV → S3 → PostgreSQL</div></div>
+        <div class="input-card"><strong>3. Basket definitions</strong><p>User edits a basket CSV with constituents and weights. The pipeline saves a new effective-dated basket version.</p><div class="route">CSV → S3 → PostgreSQL</div></div>
+      </div>
+      <p class="subtle"><strong>Business logic:</strong> Developers maintain reusable Python, SQL and dbt code in Git. Users can update basket contents and other inputs without editing the scripts. A simple basket editing form could be added later, but isn't required for the first version.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="basket-walkthrough">
+      <h2 id="basket-walkthrough">Worked example: update a basket</h2>
+      <p class="section-lead">A user changes the constituents or weights of a basket. The entire downstream refresh follows from that one input change.</p>
+      <div class="step-list">
+        <div><span class="number">1</span><strong>Edit</strong><small>Open a CSV from JupyterHub or a spreadsheet. Modify basket constituents, weights or effective date.</small></div>
+        <div><span class="number">2</span><strong>Submit</strong><small>Upload the CSV to a designated S3 input location (directly or through JupyterHub).</small></div>
+        <div><span class="number">3</span><strong>Process</strong><small>An Airflow sensor checks for a new, versioned file; Airflow saves the basket version and runs dependent logic.</small></div>
+        <div><span class="number">4</span><strong>Publish</strong><small>Only outputs dependent on that basket are refreshed in PostgreSQL or S3.</small></div>
+      </div>
+      <div class="example-file">basket_id,security_id,weight,effective_date
+TECH_01,AAPL,0.40,2026-11-19
+TECH_01,MSFT,0.35,2026-11-19
+TECH_01,NVDA,0.25,2026-11-19</div>
+      <p class="subtle">The pipeline can validate that security identifiers exist and weights sum to 1 before accepting the new version. Historical basket definitions are retained so previous results remain reproducible.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="examples">
+      <h2 id="examples">Three linked example pipelines</h2>
+      <p class="section-lead">Reference data is shared; baskets are managed independently; downstream processing responds to an accepted input change.</p>
+      <div class="example-grid">
+        <article class="example">
+          <h3>1. Reference data update</h3>
+          <p>Update the central set of securities, attributes and identifier mappings.</p>
+          <div class="mini-flow"><div class="mini-step">User uploads reference CSV → S3</div><div class="mini-arrow">↓</div><div class="mini-step">Airflow ingests &amp; standardises</div><div class="mini-arrow">↓</div><div class="mini-step"><strong>Shared PostgreSQL reference tables</strong></div></div>
+        </article>
+        <article class="example">
+          <h3>2. Basket update</h3>
+          <p>Change existing baskets or create new ones without changing processing code.</p>
+          <div class="mini-flow"><div class="mini-step">User uploads basket CSV → S3</div><div class="mini-arrow">↓</div><div class="mini-step">Airflow checks IDs using reference tables</div><div class="mini-arrow">↓</div><div class="mini-step"><strong>Versioned PostgreSQL basket tables</strong></div></div>
+        </article>
+        <article class="example">
+          <h3>3. Downstream refresh</h3>
+          <p>Recalculate the datasets that depend on an updated basket or reference set.</p>
+          <div class="mini-flow"><div class="mini-step">Accepted new basket / reference version</div><div class="mini-arrow">↓</div><div class="mini-step">Airflow executes dependent Python / SQL / dbt steps</div><div class="mini-arrow">↓</div><div class="mini-step"><strong>Updated S3 / PostgreSQL outputs</strong></div></div>
+        </article>
+      </div>
+      <div class="note"><strong>Simple sensor approach:</strong> Users edit files in JupyterHub and save them to S3 (or shared storage accessible to Airflow). An Airflow <code>S3KeySensor</code> (or <code>FileSensor</code>) detects each new versioned input file and starts the downstream steps. Sensors detect file presence, so use unique filenames rather than overwriting the same file.</div>
+    </section>
+
+
+  </main>
+</body>
+</html>
